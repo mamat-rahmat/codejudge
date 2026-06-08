@@ -1,58 +1,112 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
-
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400">
+    <img alt="CodeJudge" src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400">
+  </picture>
 </p>
 
-## About Laravel
+## About CodeJudge
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+**CodeJudge** is a competitive programming online judge platform built with Laravel. Users solve algorithmic challenges, submit code, and receive instant automated judging results — all inside Docker-sandboxed containers.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Features
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Problem Management** — Create, edit, and publish programming challenges with test cases and difficulty levels (easy, medium, hard).
+- **Code Editor** — Built-in Monaco Editor (the editor from VS Code) with syntax highlighting.
+- **Automated Judging** — Submissions are compiled and run inside isolated Docker containers with resource limits.
+- **Async Queue** — Judging runs asynchronously via Laravel queues so the UI stays responsive.
+- **Leaderboard** — Top 100 users ranked by problems solved and total execution time.
+- **User Dashboard** — Personal stats, submission history, and progress tracking.
+- **Admin Panel** — Full CRUD for problems, languages, and submissions; rejudge capability.
+- **Multiple Languages** — Ships with Python 3 and C++; extensible to any language with a Docker image.
 
-## Learning Laravel
+### Supported Languages
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Language | Docker Image | Compilation | Runtime |
+|---|---|---|---|
+| Python 3 | `python:3.12-slim` | — (interpreted) | `python3 {file}` |
+| C++ | `gcc:14-bookworm` | `g++ -O2 -std=c++17 -lm` | `./{exec}` |
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Requirements
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- PHP 8.3+
+- Composer
+- Node.js & npm
+- SQLite (default) or MySQL/PostgreSQL
+- Docker (required for code execution)
 
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Installation
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+# One-step setup
+composer setup
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+This runs installs PHP & Node dependencies, generates an app key, runs migrations, and builds frontend assets.
 
-## Contributing
+### Manual setup
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+cp .env.example .env
+composer install
+php artisan key:generate
+php artisan migrate
+npm install
+npm run build
+```
 
-## Code of Conduct
+### Create an admin user
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan make:admin {email}
+```
 
-## Security Vulnerabilities
+## Running
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+composer dev
+```
+
+This starts the web server, queue worker, log viewer, and Vite dev server concurrently.
+
+### Individual commands
+
+```bash
+php artisan serve              # Web server (http://localhost:8000)
+php artisan queue:listen       # Process judging jobs
+npm run dev                    # Vite hot-reload
+```
+
+## Testing
+
+```bash
+composer test
+# or
+php artisan test
+```
+
+## How Judging Works
+
+1. Submission code is written to a temporary file in `storage/app/judge/`.
+2. If the language requires compilation, the code is compiled inside a Docker container.
+3. Each test case runs the code in a fresh Docker container with `--network none`, memory limits, CPU limits, and a timeout.
+4. Output is normalized and compared to the expected output.
+5. Results are scored as a percentage of passed test cases.
+
+## Queue
+
+Submissions are dispatched to a Laravel queue for async processing. The default queue driver is `database`.
+
+```bash
+php artisan queue:listen --tries=1 --timeout=0
+```
+
+## Architecture
+
+```
+web route (submission) → JudgeSubmission job → JudgeService → Docker containers → result → database
+```
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+CodeJudge is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
