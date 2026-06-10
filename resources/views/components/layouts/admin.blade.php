@@ -16,6 +16,7 @@
                             <a href="{{ route('admin.problems.index') }}" class="font-bold text-lg">Admin Panel</a>
                             <div class="flex gap-4 text-sm">
                                 <a href="{{ route('admin.problems.index') }}" class="hover:text-indigo-600">Problems</a>
+                                <a href="{{ route('admin.quizzes.index') }}" class="hover:text-indigo-600">Quizzes</a>
                                 <a href="{{ route('admin.languages.index') }}" class="hover:text-indigo-600">Languages</a>
                                 <a href="{{ route('admin.submissions.index') }}" class="hover:text-indigo-600">Submissions</a>
                             </div>

@@ -17,8 +17,17 @@
 - **Async Queue** — Judging runs asynchronously via Laravel queues so the UI stays responsive.
 - **Leaderboard** — Top 100 users ranked by problems solved and total execution time.
 - **User Dashboard** — Personal stats, submission history, and progress tracking.
-- **Admin Panel** — Full CRUD for problems, languages, and submissions; rejudge capability.
+- **Quiz Engine** — Create and take timed quizzes with multiple-choice and short-answer questions; one-question-at-a-time navigation with save-and-review workflow; countdown timer with auto-submit.
+- **Admin Panel** — Full CRUD for problems, languages, quizzes, and submissions; rejudge capability; inline question editing.
 - **Multiple Languages** — Ships with Python 3 and C++; extensible to any language with a Docker image.
+
+### Quiz Features
+
+- **Question Types** — Multiple choice (with custom options) and short answer.
+- **Timed Attempts** — Optional per-quiz time limit with a live countdown timer; auto-submit on expiry.
+- **One-at-a-time Navigation** — Questions presented one per page with Previous/Next buttons and a dot navigator.
+- **Save & Review** — Explicit "Save Answer" button; green dots mark saved questions; answers are preserved when navigating.
+- **Results & Scoring** — Per-question correct/incorrect feedback with points on the results page.
 
 ### Supported Languages
 
@@ -84,6 +93,8 @@ composer test
 # or
 php artisan test
 ```
+
+Tests include feature tests for quiz CRUD, attempt flow, timer enforcement, navigation, and save-answer behavior (47 tests total across the full suite).
 
 ## How Judging Works
 
